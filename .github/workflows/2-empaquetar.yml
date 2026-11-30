@@ -1,0 +1,59 @@
+name: 2. Empaquetar y Firmar APK (Somnoria)
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_zip_id:
+        description: 'ID del archivo ZIP con la carpeta assets de Somnoria en Google Drive'
+        required: true
+        default: '1x6k2EsT135LK8-O-qHVGqBS32IS8gBxu'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar Java y Python
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalar Apktool, Uber APK Signer y gdown
+        run: |
+          wget https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O apktool.jar
+          wget https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar -O uber-apk-signer.jar
+          pip install gdown
+
+      - name: Descargar APK base y ZIP de Somnoria
+        run: |
+          gdown "1O1MdPxfV7I2f9Gp87zMnApOLA71f8E-W" -O base.apk
+          gdown "${{ github.event.inputs.drive_zip_id }}" -O somnoria_assets.zip
+
+      - name: Desempaquetar APK base
+        run: java -jar apktool.jar d base.apk -o apk_armado
+
+      - name: Limpiar rastro de viendesu e inyectar Somnoria
+        run: |
+          rm -rf apk_armado/assets/x-game/x-viendesu
+          unzip -o somnoria_assets.zip -d temp_assets
+
+          if [ -d "temp_assets/assets" ]; then
+            cp -r temp_assets/assets/* apk_armado/assets/
+          else
+            cp -r temp_assets/* apk_armado/assets/
+          fi
+
+      - name: Recompilar APK
+        run: java -jar apktool.jar b apk_armado -o sin_firmar.apk
+
+      - name: Firmar APK final
+        run: java -jar uber-apk-signer.jar -a sin_firmar.apk --out apk_final
+
+      - name: Subir APK listo para instalar
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMOB-Somnoria-ESP-APK
+          path: apk_final/*-aligned-debugSigned.apk
