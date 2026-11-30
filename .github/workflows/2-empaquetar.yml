@@ -2,16 +2,14 @@ name: 2. Empaquetar y Firmar APK (Somnoria)
 
 on:
   workflow_dispatch:
-    inputs:
-      drive_zip_id:
-        description: 'ID del archivo ZIP con la carpeta assets de Somnoria en Google Drive'
-        required: true
-        default: '1x6k2EsT135LK8-O-qHVGqBS32IS8gBxu'
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
+      - name: Descargar código y ZIP del repositorio
+        uses: actions/checkout@v4
+
       - name: Configurar Java y Python
         uses: actions/setup-java@v4
         with:
@@ -27,10 +25,8 @@ jobs:
           wget https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar -O uber-apk-signer.jar
           pip install gdown
 
-      - name: Descargar APK base y ZIP de Somnoria
-        run: |
-          gdown "1O1MdPxfV7I2f9Gp87zMnApOLA71f8E-W" -O base.apk
-          gdown "${{ github.event.inputs.drive_zip_id }}" -O somnoria_assets.zip
+      - name: Descargar APK base desde Google Drive
+        run: gdown "1O1MdPxfV7I2f9Gp87zMnApOLA71f8E-W" -O base.apk
 
       - name: Desempaquetar APK base
         run: java -jar apktool.jar d base.apk -o apk_armado
