@@ -55,8 +55,7 @@ jobs:
           mkdir -p proyecto_falso/game/x-somnoria
 
           # Evitar NameError por dissolve0 durante la compilación aislada
-          echo 'default dissolve0 = Dissolve(0.2)' > proyecto_falso/game/00_somnoria_stubs.rpy
-
+          printf 'init -10 python:\n    dissolve0 = Dissolve(0.2)\n' > proyecto_falso/game/00_somnoria_stubs.rpy
           if [ -d "apk_desempaquetado/assets/x-game/x-tl/x-ESP" ]; then
             cp -r apk_desempaquetado/assets/x-game/x-tl/x-ESP proyecto_falso/game/x-tl/
           fi
