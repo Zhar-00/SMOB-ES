@@ -10,12 +10,14 @@ jobs:
       - name: Descargar repositorio (ZIP de Somnoria)
         uses: actions/checkout@v4
 
-      - name: Configurar Java y Python
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - uses: actions/setup-python@v5
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
@@ -53,10 +55,7 @@ jobs:
           mkdir -p proyecto_falso/game/x-somnoria
 
           # Evitar NameError por dissolve0 durante la compilación aislada
-          cat << 'EOF' > proyecto_falso/game/00_somnoria_stubs.rpy
-init -10:
-    default dissolve0 = Dissolve(0.2)
-EOF
+          echo 'default dissolve0 = Dissolve(0.2)' > proyecto_falso/game/00_somnoria_stubs.rpy
 
           if [ -d "apk_desempaquetado/assets/x-game/x-tl/x-ESP" ]; then
             cp -r apk_desempaquetado/assets/x-game/x-tl/x-ESP proyecto_falso/game/x-tl/
@@ -112,4 +111,3 @@ EOF
         with:
           name: SMOB-Somnoria-ESP-APK
           path: apk_final/*.apk
-          
