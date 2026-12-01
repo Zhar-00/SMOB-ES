@@ -52,6 +52,12 @@ jobs:
           mkdir -p proyecto_falso/game/x-tl
           mkdir -p proyecto_falso/game/x-somnoria
 
+          # Evitar NameError por dissolve0 durante la compilación aislada
+          cat << 'EOF' > proyecto_falso/game/00_somnoria_stubs.rpy
+init -10:
+    default dissolve0 = Dissolve(0.2)
+EOF
+
           if [ -d "apk_desempaquetado/assets/x-game/x-tl/x-ESP" ]; then
             cp -r apk_desempaquetado/assets/x-game/x-tl/x-ESP proyecto_falso/game/x-tl/
           fi
@@ -64,8 +70,15 @@ jobs:
             cp apk_desempaquetado/assets/x-game/x-screens.rpy proyecto_falso/game/
           fi
 
-          # 4. Compilar scripts con Ren'Py
-          ./renpy-8.3.0-sdk/renpy.sh proyecto_falso compile || true
+          if [ -f "apk_desempaquetado/assets/x-game/x-options.rpy" ]; then
+            cp apk_desempaquetado/assets/x-game/x-options.rpy proyecto_falso/game/
+          fi
+
+          # 4. Compilar scripts con Ren'Py y mostrar salida para verificar sin errores
+          ./renpy-8.3.0-sdk/renpy.sh proyecto_falso compile
+
+          # Borrar el archivo temporal de stub para no meterlo al APK
+          rm -f proyecto_falso/game/00_somnoria_stubs.rpy*
 
           # 5. Reintegrar .rpyc compilados sin dejar rastro de viendesu
           if [ -d "apk_desempaquetado/assets/x-game/x-tl/x-ESP" ]; then
@@ -83,6 +96,11 @@ jobs:
             cp proyecto_falso/game/x-screens.rpyc apk_desempaquetado/assets/x-game/
           fi
 
+          if [ -f "proyecto_falso/game/x-options.rpyc" ]; then
+            rm -f apk_desempaquetado/assets/x-game/x-options.rpyc
+            cp proyecto_falso/game/x-options.rpyc apk_desempaquetado/assets/x-game/
+          fi
+
       - name: Reconstruir APK
         run: java -jar apktool.jar b apk_desempaquetado -o smob_espanol_sin_firma.apk
 
@@ -94,3 +112,4 @@ jobs:
         with:
           name: SMOB-Somnoria-ESP-APK
           path: apk_final/*.apk
+          
