@@ -102,8 +102,22 @@ jobs:
       - name: Reconstruir APK
         run: java -jar apktool.jar b apk_desempaquetado -o smob_espanol_sin_firma.apk
 
-      - name: Firmar APK para Android
-        run: java -jar signer.jar -a smob_espanol_sin_firma.apk --out apk_final
+      - name: Firmar APK con Keystore de Somnoria
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > somnoria-release.jks
+          java -jar signer.jar \
+            -a smob_espanol_sin_firma.apk \
+            --ks somnoria-release.jks \
+            --ksAlias "$KEY_ALIAS" \
+            --ksPass "$KEYSTORE_PASSWORD" \
+            --ksKeyPass "$KEY_PASSWORD" \
+            --out apk_final
+          rm -f somnoria-release.jks
 
       - name: Subir APK listo para instalar
         uses: actions/upload-artifact@v4
